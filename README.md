@@ -22,7 +22,6 @@ Unstructured Supplier Email / Declaration
                   │
                   ▼
      Jira-Ready JSON Escalation
-Use code with caution.
 
 Key Features
 
@@ -36,7 +35,7 @@ Quickstart
 1. Clone the repository
 
 bash
-git clone https://github.com/urazi97/openai-compliance-doc-parser.git
+git clone https://github.com/raziu97/openai-compliance-doc-parser.git
 cd openai-compliance-doc-parser
 
 2. Install dependencies
