@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+import sys
 from typing import Literal, Optional
 from dotenv import load_dotenv
 from openai import OpenAI, APIError, RateLimitError, AuthenticationError
@@ -8,8 +9,6 @@ from pydantic import BaseModel, Field
 
 load_dotenv()
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
-
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
 # 1. Define strict schema using Pydantic (guarantees valid JSON from the API)
 class ComplianceAssessment(BaseModel):
@@ -24,6 +23,7 @@ class ComplianceAssessment(BaseModel):
 
 def parse_declaration(raw_text: str) -> dict:
     """Sends unstructured supplier declaration text to OpenAI and returns validated JSON."""
+    client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
     try:
         response = client.beta.chat.completions.parse(
             model="gpt-4o-mini",
@@ -55,6 +55,21 @@ def parse_declaration(raw_text: str) -> dict:
         raise
 
 if __name__ == "__main__":
+    if "--demo" in sys.argv:
+        logging.info("Running in offline --demo mode (no API credits used).")
+        demo_result = ComplianceAssessment(
+            supplier_name="Acme Components Ltd.",
+            part_number="AC-9921-B",
+            regulation="EU RoHS",
+            compliance_status="Exemption Claimed",
+            exemption_code="6(c)",
+            missing_fields=["Third-party lab test report", "Authorized signature"],
+            escalation_priority="High",
+            recommended_action="Open Jira follow-up ticket requesting signed declaration and lab test report for Exemption 6(c).",
+        )
+        print(json.dumps(demo_result.model_dump(), indent=2))
+        sys.exit(0)
+
     sample_supplier_email = """
     From: Acme Components Ltd.
     Re: Part #AC-9921-B RoHS Declaration
@@ -63,3 +78,4 @@ if __name__ == "__main__":
     """
     result = parse_declaration(sample_supplier_email)
     print(json.dumps(result, indent=2))
+
